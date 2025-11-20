@@ -15,7 +15,7 @@ import {
 } from './ui/dropdown-menu';
 import { MenuIcon } from 'lucide-react';
 
-interface NavbarProps {}
+interface NavbarProps { }
 
 const routes = [
   { name: 'Home', url: '/' },
@@ -32,13 +32,10 @@ const Navbar: FC<NavbarProps> = () => {
   useEffect(() => {
     const path = pathname.split('/')[1];
     if (path === '' || path === '/') {
-      console.log('hellow rodl');
       setActive('Home');
     } else {
       setActive(routes.find((route) => route.url.split('/')[1] === path)?.name || null);
     }
-    // // console.log(headerLinks.indexOf({title: `${path}`, link: `/${path}`}))
-    // console.log(headerLinks.findIndex(link => link.title === `${path}` && link.link === `/${path}`))
   }, [pathname]);
 
   const [scroll, setscroll] = useState(0);
@@ -62,12 +59,14 @@ const Navbar: FC<NavbarProps> = () => {
   const ss = useMemo(() => {
     return scroll;
   }, [scroll]);
+
   return (
     <nav
       className={cn(
-        'absolute top-0 z-50 w-full py-6 transition-transform duration-300',
-        { 'fixed bg-primary-slate/60 backdrop-blur-md animate-in slide-in-from-top-9': ss >= 300 }
-        // `${((ss > 100) && !isVisible)? '-translate-y-full' : 'translate-y-0'}`
+        'absolute top-0 z-50 w-full py-6 transition-all duration-300',
+        {
+          'fixed glass backdrop-blur-xl bg-white/80 shadow-lg animate-in slide-in-from-top-2': ss >= 100
+        }
       )}
     >
       <MaxWidthWrapper className="flex items-center justify-between">
@@ -78,9 +77,15 @@ const Navbar: FC<NavbarProps> = () => {
               key={i}
               href={url}
               className={cn(
-                'after:ease-after:ease-&lsqb;cubic-bezier(0.65_0.05_0.36_1)&rsqb; relative font-semibold after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:origin-bottom-right after:scale-x-0 after:bg-neutral-800 after:transition-transform after:duration-300 hover:after:origin-bottom-left hover:after:scale-x-100',
-                { 'after:scale-x-50': active == name },
-                { 'lg:text-white lg:after:bg-white': active == 'Home' && ss <= 300 }
+                'relative font-semibold transition-all duration-300 hover:text-primary-600',
+                'after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full',
+                'after:origin-bottom-right after:scale-x-0 after:bg-gradient-primary',
+                'after:transition-transform after:duration-300 after:ease-out',
+                'hover:after:origin-bottom-left hover:after:scale-x-100',
+                {
+                  'text-primary-600 after:scale-x-100': active == name,
+                  'text-gray-700': active !== name
+                }
               )}
             >
               {name}
@@ -89,30 +94,42 @@ const Navbar: FC<NavbarProps> = () => {
         </div>
         <Link
           href={'/products'}
-          className="hidden font-semibold text-primary-yellow md:block"
+          className="hidden font-semibold md:block px-6 py-2 rounded-lg bg-gradient-primary text-white shadow-glow transition-all duration-300 hover:scale-105 hover:shadow-glow-lg"
         >
           Order now
         </Link>
         <DropdownMenu>
           <DropdownMenuTrigger asChild className="md:hidden">
-            <MenuIcon
-              className={cn({ 'lg:text-white lg:after:bg-white': active == 'Home' && ss <= 300 })}
-            />
+            <button className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+              <MenuIcon className="text-gray-700" />
+            </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="space-y-4 px-10 py-5 text-center">
+          <DropdownMenuContent
+            align="end"
+            className="glass backdrop-blur-xl bg-white/95 space-y-2 px-8 py-6 text-center border-white/20 shadow-glass"
+          >
             {routes.map(({ url, name }, i) => (
-              <DropdownMenuItem key={i}>
+              <DropdownMenuItem key={i} className="hover:bg-primary-50 rounded-lg transition-colors">
                 <Link
                   key={i}
                   href={url}
-                  className={cn('relative mx-auto text-lg', { 'font-extrabold': active == name })}
+                  className={cn(
+                    'relative mx-auto text-lg transition-colors',
+                    {
+                      'font-extrabold text-primary-600': active == name,
+                      'text-gray-700': active !== name
+                    }
+                  )}
                 >
                   {name}
                 </Link>
               </DropdownMenuItem>
             ))}
             <DropdownMenuItem className="!mt-6">
-              <Link href={'/products'} className="mx-auto font-semibold text-primary-yellow">
+              <Link
+                href={'/products'}
+                className="mx-auto font-semibold px-6 py-2 rounded-lg bg-gradient-primary text-white shadow-glow"
+              >
                 Order now
               </Link>
             </DropdownMenuItem>
